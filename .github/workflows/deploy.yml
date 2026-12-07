@@ -1,0 +1,74 @@
+name: Deploy JupyterLite
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Collect notebooks
+        run: |
+          mkdir -p contents
+
+          git show origin/clan1:biljeznica.ipynb > contents/clan1.ipynb
+          git show origin/clan2:biljeznica.ipynb > contents/clan2.ipynb
+          git show origin/clan3:biljeznica.ipynb > contents/clan3.ipynb
+          git show origin/clan4:biljeznica.ipynb > contents/clan4.ipynb
+
+      - name: Build JupyterLite
+        run: |
+          jupyter lite build --contents contents --output-dir dist
+
+      - name: Copy homepage
+        run: cp index.html dist/index.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

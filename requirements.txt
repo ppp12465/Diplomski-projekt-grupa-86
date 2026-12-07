@@ -2,3 +2,4 @@ jupyterlite-core
 jupyterlite-pyodide-kernel
 jupyterlab
 notebook
+jupyter-server

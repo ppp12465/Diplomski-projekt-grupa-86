@@ -1,6 +1,9 @@
 name: JupyterLite
 
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install JupyterLite
+      - name: Install dependencies
         run: pip install -r requirements.txt
 
       - name: Prepare notebooks
@@ -26,22 +29,24 @@ jobs:
           mkdir -p contents
           cp *.ipynb contents/
 
-      - name: Build website
-  run: |
-    jupyter lite build --contents contents --output-dir dist/jupyter
+      - name: Build JupyterLite
+        run: |
+          mkdir -p dist
+          jupyter lite build --contents contents --output-dir dist/jupyter
 
-- name: Copy homepage
-  run: |
-    cp index.html dist/index.html
-    touch dist/.nojekyll
+      - name: Copy homepage
+        run: |
+          cp index.html dist/index.html
+          touch dist/.nojekyll
+          echo "$GITHUB_SHA" > dist/build.txt
 
-- name: Check generated files
-  run: |
-    ls -la dist/jupyter
-    ls -la dist/jupyter/files
-    ls -la dist/jupyter/notebooks
-    test -f dist/jupyter/notebooks/index.html
-    test -f dist/jupyter/files/patrik.ipynb
+      - name: Verify files
+        run: |
+          test -f dist/jupyter/notebooks/index.html
+          test -f dist/jupyter/files/patrik.ipynb
+          test -f dist/jupyter/files/ante.ipynb
+          test -f dist/jupyter/files/marija.ipynb
+          test -f dist/jupyter/files/nena.ipynb
 
       - uses: actions/configure-pages@v5
 

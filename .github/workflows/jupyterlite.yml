@@ -27,17 +27,21 @@ jobs:
           cp *.ipynb contents/
 
       - name: Build website
-        run: |
-          jupyter lite build --contents contents --output-dir dist
+  run: |
+    jupyter lite build --contents contents --output-dir dist/jupyter
 
-      - name: Copy homepage
-        run: cp index.html dist/index.html
+- name: Copy homepage
+  run: |
+    cp index.html dist/index.html
+    touch dist/.nojekyll
 
-      - name: Check generated files
-        run: |
-          ls -la dist
-          ls -la dist/files
-          ls -la dist/notebooks
+- name: Check generated files
+  run: |
+    ls -la dist/jupyter
+    ls -la dist/jupyter/files
+    ls -la dist/jupyter/notebooks
+    test -f dist/jupyter/notebooks/index.html
+    test -f dist/jupyter/files/patrik.ipynb
 
       - uses: actions/configure-pages@v5
 
